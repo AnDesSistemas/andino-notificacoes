@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notificações do AnDinoIA</title>
+<meta name="description" content="Análise de viabilidade: relatórios automáticos do AnDinoIA no WhatsApp e no Telegram.">
+<link rel="stylesheet" href="assets/tokens/tokens.css">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--surface);color:var(--text-primary);font-family:var(--font-text);font-size:17px;line-height:1.6}
+  h1,h2,h3{font-family:var(--font-display);line-height:1.2;margin:0}
+  .wrap{max-width:980px;margin:0 auto;padding:0 24px}
+  .hero{background:var(--action-primary);color:var(--action-primary-text);padding:40px 0 56px}
+  .hero img{height:38px;display:block;margin-bottom:40px}
+  .hero h1{font-size:clamp(30px,5vw,46px);font-weight:800;max-width:18ch}
+  .hero p{color:var(--color-text-on-dark-soft);max-width:60ch;font-size:19px;margin:16px 0 0}
+  .hero .meta{color:var(--color-text-on-dark-muted);font-size:14px;margin-top:28px}
+  section{padding:48px 0;border-bottom:1px solid var(--divider)}
+  section:last-of-type{border-bottom:0}
+  .kicker{font-family:var(--font-display);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-accent);margin:0 0 8px}
+  h2{font-size:clamp(24px,3.5vw,32px);font-weight:700;margin-bottom:16px}
+  h3{font-size:19px;font-weight:700;margin-bottom:6px}
+  p{margin:0 0 14px;max-width:72ch}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:20px}
+  .card{background:var(--surface-subtle);border-radius:var(--radius-lg);padding:20px 22px}
+  .card .big{font-family:var(--font-display);font-weight:800;font-size:30px;color:var(--action-primary);line-height:1.15;margin-bottom:4px}
+  .card p{font-size:15px;color:var(--text-secondary);margin:0}
+  .steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-top:20px;padding:0;list-style:none}
+  .steps li{counter-increment:s;background:var(--surface-subtle);border-radius:var(--radius-lg);padding:20px 22px;font-size:15px}
+  .steps li::before{content:counter(s);display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:var(--radius-full);background:var(--action-primary);color:var(--action-primary-text);font-family:var(--font-display);font-weight:700;margin-bottom:10px}
+  .steps b{display:block;font-family:var(--font-display);font-size:17px;margin-bottom:4px}
+  .tablewrap{overflow-x:auto;margin-top:16px}
+  table{border-collapse:collapse;width:100%;min-width:640px;font-size:15px}
+  th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--divider);vertical-align:top}
+  th{font-family:var(--font-display);font-weight:700;background:var(--surface-subtle)}
+  td:first-child{font-weight:600}
+  .tag{display:inline-block;padding:2px 10px;border-radius:var(--radius-full);font-size:13px;font-weight:600;white-space:nowrap}
+  .ok{background:var(--success-bg);color:var(--success)}
+  .warn{background:var(--warning-bg);color:var(--warning)}
+  .bad{background:var(--danger-bg);color:var(--danger)}
+  .note{background:var(--info-bg);color:var(--info);border-radius:var(--radius-md);padding:14px 18px;font-size:15px;margin-top:18px;max-width:72ch}
+  .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;align-items:start}
+  .phone{background:var(--surface-subtle);border-radius:var(--radius-xl);padding:20px;max-width:340px}
+  .bubble{background:var(--surface);border-radius:var(--radius-lg);padding:14px 16px;font-size:15px;box-shadow:var(--shadow-sm)}
+  .bubble b{font-family:var(--font-display)}
+  .bubble small{display:block;color:var(--text-secondary);margin-top:8px}
+  ul.plain{padding-left:20px;margin:0 0 14px;max-width:72ch}
+  ul.plain li{margin-bottom:6px}
+  .decide{display:grid;gap:12px;margin-top:16px}
+  .decide div{border-left:4px solid var(--action-accent);background:var(--surface-subtle);border-radius:0 var(--radius-md) var(--radius-md) 0;padding:14px 18px}
+  .decide b{font-family:var(--font-display)}
+  .decide span{display:block;color:var(--text-secondary);font-size:15px;margin-top:2px}
+  .total{font-family:var(--font-display);font-weight:800;font-size:20px}
+  footer{background:var(--surface-subtle);padding:28px 0;font-size:14px;color:var(--text-secondary)}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{font-size:12.5px}
+    .hero{-webkit-print-color-adjust:exact;print-color-adjust:exact;padding:24px 0 32px}
+    .hero img{margin-bottom:24px}
+    section{padding:22px 0;break-inside:avoid-page}
+    .card,.steps li,.decide div,.phone,.note,th,.tag,.step{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .wrap{max-width:none;padding:0 6mm}
+    .tablewrap{overflow:visible}
+    table{min-width:0;width:100%;font-size:11.5px}
+    th,td{padding:8px 8px}
+    .cards{grid-template-columns:repeat(3,1fr)}
+    .steps{grid-template-columns:repeat(4,1fr)}
+    .two{grid-template-columns:1.3fr 1fr}
+    .card .big{font-size:22px}
+    .steps li,.card p{font-size:12px}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <img src="assets/logos/andes-2023-horizontal-white-symbol__on-dark.png" alt="AnDes Sistemas">
+    <h1>Notificações do AnDinoIA</h1>
+    <p>O cliente escolhe um relatório, define o horário e recebe o resumo da empresa no WhatsApp ou no Telegram, todos os dias, sem abrir o sistema.</p>
+    <div class="meta">Análise de viabilidade · 27/11/2026 · Nada foi implementado: este documento serve para decidir.</div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Resumo para decisão</p>
+    <h2>É viável, com esforço moderado e custo recorrente baixo</h2>
+    <p>A parte mais difícil já existe: o AnDinoIA sabe consultar o banco do cliente com segurança. Um relatório agendado reaproveita esse caminho, com um ponto importante: <b>ele não usa IA</b>. O SQL é fixo e sai igual todo dia, então não gasta cota de IA e não corre o risco de interpretar a pergunta errado.</p>
+    <div class="cards">
+      <div class="card"><div class="big">2 a 3 semanas</div><p>Para o primeiro produto completo, com Telegram e WhatsApp. Só com Telegram: cerca de 1,5 semana.</p></div>
+      <div class="card"><div class="big">Telegram grátis</div><p>WhatsApp oficial é cobrado por mensagem, na faixa de centavos.</p></div>
+      <div class="card"><div class="big">Nada quebra</div><p>Tabelas, tela e agendador novos. O AnDinoIA e as perguntas livres continuam como estão.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">A ideia</p>
+    <h2>O que o cliente vê</h2>
+    <div class="two">
+      <div>
+        <p>No painel, o cliente escolhe <b>o relatório</b> (por exemplo, "Vendas do dia"), <b>o horário</b>, <b>o canal</b> e <b>o celular</b> que vai receber. Pode pausar ou cancelar quando quiser.</p>
+        <p>No horário combinado, chega uma mensagem curta com os números da empresa dele.</p>
+        <ul class="plain">
+          <li>Vendas do dia (notas e faturamento)</li>
+          <li>Contas a receber e a pagar em aberto</li>
+          <li>Recebimentos e pagamentos do dia</li>
+          <li>Posição de estoque</li>
+        </ul>
+      </div>
+      <div class="phone">
+        <div class="bubble">
+          <b>Vendas de hoje</b><br>
+          Notas emitidas: 32<br>
+          Faturamento: R$ 8.000,00
+          <small>Exemplo ilustrativo, sem dados reais.</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Como funciona</p>
+    <h2>Quatro passos, sem IA no meio</h2>
+    <ol class="steps">
+      <li><b>Cadastro</b>O cliente escolhe relatório, horário, canal e destinatário no painel.</li>
+      <li><b>Agendador</b>Um serviço no servidor confere a agenda a cada 5 minutos e separa o que deve sair.</li>
+      <li><b>Consulta</b>O agente AnDesAPI do cliente roda o SQL do relatório no banco, só em leitura.</li>
+      <li><b>Envio</b>O servidor monta a mensagem e envia pelo WhatsApp ou pelo Telegram.</li>
+    </ol>
+    <div class="note">Os relatórios usam os mesmos assuntos que estamos treinando para o AnDinoIA. Cada ganho de precisão vale para as duas funções.</div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Canais</p>
+    <h2>Telegram é rápido; WhatsApp só pelo canal oficial</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th></th><th>Telegram</th><th>WhatsApp oficial (Meta)</th><th>WhatsApp não oficial</th></tr></thead>
+        <tbody>
+          <tr><td>Requisito</td><td>Token de um bot, criado em minutos</td><td>Conta Meta Business verificada com o CNPJ da AnDes e um número exclusivo</td><td>Um celular conectado ao serviço</td></tr>
+          <tr><td>Custo</td><td>Grátis</td><td>Por mensagem. Estimativa: R$ 0,05 cada (conferir a tabela vigente da Meta). Cem clientes com um envio por dia: cerca de R$ 150 por mês</td><td>Baixo</td></tr>
+          <tr><td>Regras</td><td>O cliente toca em "Iniciar" no bot uma vez para vincular</td><td>Mensagem com modelo aprovado pela Meta e aceite do cliente</td><td>Viola os termos do WhatsApp</td></tr>
+          <tr><td>Risco</td><td><span class="tag ok">Baixo</span></td><td><span class="tag ok">Baixo</span></td><td><span class="tag bad">Alto: número pode ser banido</span></td></tr>
+          <tr><td>Prazo extra</td><td>Nenhum</td><td>Verificação da empresa: de dias a semanas</td><td>Nenhum</td></tr>
+          <tr><td>Recomendação</td><td><span class="tag ok">Começar por aqui</span></td><td><span class="tag ok">Pedir a verificação já</span></td><td><span class="tag bad">Não usar em produto</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:16px">Relatório com formato fixo combina bem com o modelo aprovado do WhatsApp, por exemplo: "Vendas de {data}: {notas} notas, R$ {valor}". A burocracia é da Meta, não técnica, e pode andar em paralelo ao desenvolvimento.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Esforço</p>
+    <h2>Estimativa do primeiro produto</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Parte</th><th>Estimativa</th></tr></thead>
+        <tbody>
+          <tr><td>Tabelas no Supabase: assinaturas, catálogo de relatórios e histórico de envios</td><td>1 dia</td></tr>
+          <tr><td>Tela no painel: cadastrar, testar envio e pausar</td><td>3 a 4 dias</td></tr>
+          <tr><td>Agendador, execução pelo agente e montagem da mensagem</td><td>3 a 4 dias</td></tr>
+          <tr><td>Envio pelo Telegram, com o vínculo do cliente</td><td>1 a 2 dias</td></tr>
+          <tr><td>Envio pelo WhatsApp oficial (código, fora o prazo da Meta)</td><td>2 a 3 dias</td></tr>
+          <tr><td>Tratamento de falhas e testes: agente desligado, consulta lenta, cancelamento</td><td>2 a 3 dias</td></tr>
+          <tr><td class="total">Total</td><td class="total">cerca de 2 a 3 semanas</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:12px;font-size:15px;color:var(--text-secondary)">Estimativa preliminar de análise, sem plano detalhado. Muda com as decisões da próxima seção.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Riscos e cuidados</p>
+    <h2>O que exige atenção</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Ponto</th><th>Situação</th><th>Cuidado</th></tr></thead>
+        <tbody>
+          <tr><td>Pedidos de venda</td><td><span class="tag warn">Ainda não coberto</span></td><td>Cada cliente usa uma tabela diferente. Notas, faturamento, receber, pagar e estoque já estão prontos; pedidos precisam de trabalho à parte.</td></tr>
+          <tr><td>Agente do cliente desligado</td><td><span class="tag warn">Possível</span></td><td>O cliente recebe "não foi possível gerar hoje" em vez de silêncio.</td></tr>
+          <tr><td>Carga no banco do cliente</td><td><span class="tag ok">Baixa</span></td><td>Consultas leves. Os envios são espalhados no tempo, sem tudo às 18:00 em ponto.</td></tr>
+          <tr><td>Dados financeiros no celular</td><td><span class="tag warn">LGPD</span></td><td>Aceite explícito, opção de cancelar e destinatários limitados por empresa.</td></tr>
+          <tr><td>Precisão dos números</td><td><span class="tag ok">Controlada</span></td><td>Cada relatório só é liberado depois de passar na bateria de testes e na conferência com o ERP.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Decisões necessárias</p>
+    <h2>O que precisamos definir antes de planejar</h2>
+    <div class="decide">
+      <div><b>1. Qual canal vem primeiro?</b><span>Telegram já, com o WhatsApp depois da verificação da Meta, ou esperar pelo WhatsApp.</span></div>
+      <div><b>2. Quem paga as mensagens do WhatsApp?</b><span>Incluído no AnDinoIA ou cobrado à parte do cliente.</span></div>
+      <div><b>3. O agente AnDesAPI fica ligado quanto tempo nos clientes?</b><span>24 horas ou só no horário comercial. Isso define os horários possíveis de envio.</span></div>
+      <div><b>4. Catálogo fixo ou relatório montado pelo cliente?</b><span>Começar com catálogo fixo é mais simples e seguro; montar o próprio relatório fica para uma segunda fase.</span></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">AnDes Sistemas · AnDinoIA · Análise de viabilidade, 27/11/2026. Valores e prazos são estimativas e devem ser confirmados antes de qualquer compromisso com clientes.</div>
+</footer>
+
+</body>
+</html>
